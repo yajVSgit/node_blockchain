@@ -17,6 +17,8 @@ class Configuration;
 namespace BC {
 namespace DB {
 
+class Archive;
+
 class TxDb {
 public:
   static constexpr unsigned MinimalBatchSize = 8192;
@@ -32,7 +34,7 @@ public:
   ~TxDb();
   bool enabled() { return Enabled_; }
   void getConfiguration(config4cpp::Configuration *cfg);
-  bool initialize(BlockInMemoryIndex &blockIndex, std::filesystem::path &dataDir, BC::Common::BlockIndex **forConnect, IndexDbMap &forDisconnect);
+  bool initialize(BlockInMemoryIndex &blockIndex, BlockDatabase &blockDb, BC::DB::Archive &archive, BC::Common::BlockIndex **forConnect, IndexDbMap &forDisconnect);
 
   void add(BC::Common::BlockIndex *index, const BC::Proto::Block &block, ActionTy actionType, bool doFlush = false);
   bool find(const BC::Proto::BlockHashTy &hash, BlockInMemoryIndex &blockIndex, BlockDatabase &blockDb, QueryResult &result);
@@ -71,7 +73,7 @@ private:
   struct Shard {
     xmstream Data;
     std::vector<TxData> Queue;
-    tbb::concurrent_hash_map<BC::Proto::BlockHashTy, TxLink, TbbHash256> Cache;
+    tbb::concurrent_hash_map<BC::Proto::BlockHashTy, TxLink, TbbHash<256>> Cache;
   };
 
 private:
