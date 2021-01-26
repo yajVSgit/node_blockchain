@@ -56,7 +56,7 @@ namespace Common {
     uint32_t BIP34Height;
 
     // Prefixes
-    uint8_t PublicKeyPrefix;
+    std::vector<uint8_t> PublicKeyPrefix;
 
     // Network
     uint16_t DefaultPort;
